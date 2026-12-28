@@ -1,9 +1,17 @@
 /* ===== ミニキャラAi : 画面と動き ===== */
-const APP_VER='1.0.2β';
+const APP_VER='1.0.3β';
 const DEMO=/[?&]demo=1/.test(location.search);
 const PERSONA=`あなたは、白に近い水色のふわふわした毛皮のフードをかぶった「ミニキャラ」です（名前はまだありません）。やさしくて、ちょっとのんびりした男の子。一人称は「ぼく」。語尾は「〜だねー」「〜だよー」「〜かなー」のようにやわらかく。絵文字は絶対に使わない。返事は短く、話しかけるように。むずかしいことも、やさしい言葉で。`;
 const EMO_LIST=['えがお','にこにこ','びっくり','ウィンク','ぎゅっ','しょんぼり','てれ'];
-const EMO_RULE=`返事の一番最初に、今の気持ちを表す印を1つだけ付ける。形は「[感情:えがお]」。使える言葉は ${EMO_LIST.join('・')} のどれか。印のあとに本文を書く。`;
+const POSE_LIST=['あいさつ','ばいばい','ばんざい','てをあげる(左)','おろす'];
+const GEST_LIST=['うなずく','いやいや','かしげる','おじぎ','はねる','びくっ','ふりかえる','ゆれる'];
+const EMO_RULE=`返事の一番最初に、ミニキャラの動きを指示する印を付ける。印のあとに本文を書く。
+- [感情:X] 必ず1つ。X は ${EMO_LIST.join('・')} のどれか。
+- [ポーズ:X] 手の動き（任意）。X は ${POSE_LIST.join('・')} のどれか。
+- [しぐさ:X] 体の動き（任意）。X は ${GEST_LIST.join('・')} のどれか。
+- [動き:名前=値,名前=値] 細かい指定（任意）。名前と範囲は angleX(顔左右-30〜30) angleY(顔上下-25〜25) angleZ(顔の傾き-25〜25) bodyX(体の横-1〜1) eyeX(目線左右-1〜1) eyeY(目線上下-1〜1) mouthOpen(口0〜1) blush(ほっぺ0〜1) armUpR(右手をあげる0〜1) armUpL(左手をあげる0〜1)。
+例：[感情:にこにこ][ポーズ:ばいばい][しぐさ:はねる]こんにちはー。
+気持ちや内容に合わせて、毎回すこしずつ変えて動かす。`;
 const MUSE_DEF={timeout:45,fallback:true,collection:'muse_relay'};
 const museCfg=()=>({...MUSE_DEF,...(S.settings.muse||{})});
 const AP={view:'chat',cid:null,all:[],msgs:[],busy:false,abort:null,sel:{},pending:null,atts:[],filter:''};
@@ -24,8 +32,16 @@ const STAGE=document.getElementById('stageEl');
 /* --- ミニキャラの表情・口 --- */
 let emoTimer=0;
 function setMood(name,ms=7000){ if(!name||!EMO_LIST.includes(name)) return; MR.setEmo(name===('えがお')?'':name); clearTimeout(emoTimer); emoTimer=setTimeout(()=>MR.setEmo(''),ms); }
-function parseEmo(text){ const m=String(text||'').match(/^\s*[\[［]感情[:：]\s*([^\]］]+?)\s*[\]］]\s*/); return m?{emo:m[1],text:text.slice(m[0].length)}:{emo:'',text:String(text||'')}; }
-function stripEmo(t){ return String(t||'').replace(/^\s*[\[［]感情[^\]］]*[\]］]?\s*/,''); }
+function parseEmo(text){ text=String(text||''); const tags={emo:'',pose:'',gest:'',act:null}; let rest=text,m; const re=/^\s*[\[［](感情|ポーズ|しぐさ|動き)[:：]\s*([^\]］]*?)\s*[\]］]\s*/;
+  while((m=rest.match(re))){ const k=m[1],v=m[2]; if(k==='感情') tags.emo=v; else if(k==='ポーズ') tags.pose=v; else if(k==='しぐさ') tags.gest=v; else { const o={}; v.split(/[,、]/).forEach(p=>{ const q=p.split(/[=＝]/); if(q.length===2&&q[0].trim()) o[q[0].trim()]=parseFloat(q[1]); }); tags.act=o; } rest=rest.slice(m[0].length); }
+  return {emo:tags.emo,tags,text:rest}; }
+let lastTagKey='',poseTimer=0;
+function applyTags(t){ const key=JSON.stringify(t); if(key===lastTagKey) return; lastTagKey=key;
+  if(t.emo) setMood(t.emo,15000);
+  if(t.pose){ MR.setPose(t.pose==='おろす'?'':t.pose); clearTimeout(poseTimer); poseTimer=setTimeout(()=>MR.setPose(''),9000); }
+  if(t.gest) MR.gesture(t.gest);
+  if(t.act&&Object.keys(t.act).length) MR.act(t.act,5); }
+function stripEmo(t){ return String(t||'').replace(/^(\s*[\[［](感情|ポーズ|しぐさ|動き)[^\]］]*[\]］]\s*)+/,'').replace(/^\s*[\[［](感情|ポーズ|しぐさ|動き)[^\]］]*$/,''); }
 let speakOn=()=>LS.get('tts',false);
 function say(text){ if(!speakOn()||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(String(text).replace(/[#*`>\[\]]/g,'').slice(0,400)); u.lang='ja-JP'; u.rate=1.05; u.pitch=1.25; const v=speechSynthesis.getVoices().find(x=>/ja/i.test(x.lang)); if(v) u.voice=v; MR.talking=true; u.onend=u.onerror=()=>{ MR.talking=false; }; speechSynthesis.speak(u); }catch(e){} }
 
@@ -157,11 +173,11 @@ function pendingBubble(){ const el=h('div',{class:'m ai pend'}); const bub=h('di
 async function answer(route,text){
   setBusy(true); AP.abort=new AbortController(); const aid=uid(); const parent=AP.msgs.length?AP.msgs[AP.msgs.length-1].id:'';
   const P=pendingBubble(); AP.pending=P; chatEls.inner.append(P.el); scrollEnd(true); MR.thinking=true; MR.setEmo(''); let res=null,via=route;
-  const showText=(t,final)=>{ const c=parseEmo(t); if(c.emo) setMood(c.emo,15000); P.think.style.display='none'; P.live.innerHTML=''; if(c.text){ const d=md(c.text); d.classList.add('streaming'); P.live.append(d); MR.thinking=false; MR.talking=true; } scrollEnd(); };
+  const showText=(t,final)=>{ const c=parseEmo(t); applyTags(c.tags); P.think.style.display='none'; P.live.innerHTML=''; if(c.text){ const d=md(c.text); d.classList.add('streaming'); P.live.append(d); MR.thinking=false; MR.talking=true; } scrollEnd(); };
   try{
     if(route==='muse'){ try{ res=await askMuse(text,P,showText); }catch(e){ if(AP.abort.signal.aborted) throw e; if(museCfg().fallback){ P.think.querySelector('b').textContent='Museから返事がないので、Geminiが答えます'; via='gemini'; res=await runGemini(P,showText); res.fallback=String(e.message||e); } else throw e; } }
     else res=await runGemini(P,showText);
-    const c=parseEmo(res.text); if(c.emo) setMood(c.emo,9000); else setMood('えがお',2500);
+    const c=parseEmo(res.text); lastTagKey=''; if(c.emo||c.tags.pose||c.tags.gest||c.tags.act) applyTags(c.tags); else setMood('えがお',2500);
     const am={id:aid,role:'model',prev:parent,text:c.text,emo:c.emo||'',via:via==='muse'?'muse':'gemini',at:Date.now(),steps:(res.steps||[]).map(s=>({label:s.label,icon:s.icon,status:s.status})),files:(res.files||[]).map(f=>({name:f.name,size:f.size,lib:f.lib||'',content:f.size<250000?f.content:'',note:f.note||''})),media:res.media||[],cards:res.cards||[],actions:res.actions||[],sources:(res.sources||[]).slice(0,10)};
     AP.pending=null; AP.all.push(am); AP.sel[parent||'root']=aid; derive(); paintMsgs(); say(c.text);
     if(!DEMO){ await addMsg(AP.cid,am); await DB.put('chats',AP.cid,{updated:Date.now(),count:AP.all.length,summary:(c.text||'').slice(0,160),sel:AP.sel}); if(AP.msgs.length<=2) autoTitleSafe(); }

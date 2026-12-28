@@ -22,6 +22,16 @@ const RANGE={angleX:[-30,30],angleY:[-25,25],angleZ:[-25,25],bodyX:[-1,1],bodyY:
 const LABEL={angleX:"顔 左右",angleY:"顔 上下",angleZ:"顔 傾き",bodyX:"体 位置",bodyY:"体 上下",eyeL:"左目 開き",eyeR:"右目 開き",eyeX:"目線 左右",eyeY:"目線 上下",browL:"左眉",browR:"右眉",mouthOpen:"口 開き",mouthForm:"口 笑い",mouthO:"口 おちょぼ",blush:"ほっぺ",eyeSmile:"にっこり目",squint:"ぎゅっ目",wink:"ウィンク",tear:"汗・涙",sparkle:"キラキラ",armLSh:"左腕 肩",armLEl:"左腕 ひじ",armRSh:"右腕 肩",armREl:"右腕 ひじ",armUpR:"右手 あげる",armUpL:"左手 あげる"};
 const RATE={angleX:16,angleY:16,angleZ:16,bodyX:8,bodyY:8,eyeL:34,eyeR:34,eyeX:20,eyeY:20,browL:18,browR:18,mouthOpen:30,mouthForm:16,mouthO:18,blush:6,eyeSmile:14,squint:14,wink:20,tear:8,sparkle:5,armLSh:7,armLEl:9,armRSh:7,armREl:9,armUpR:9,armUpL:9};
 const T=Object.assign({},DEF),P=Object.assign({},DEF),M={};   // 目標 / 現在 / 手動
+const ACT={v:{},until:0},GEST={fn:null,t:0,dur:1};
+const GESTS={
+ "うなずく":{d:1.2,f:(u,e)=>({angleY:Math.sin(u*Math.PI*4)*11*(1-u*.4),bodyY:Math.sin(u*Math.PI*4)*.12})},
+ "いやいや":{d:1.4,f:(u,e)=>({angleX:Math.sin(u*Math.PI*4)*16*(1-u*.4),angleZ:Math.sin(u*Math.PI*4)*4})},
+ "かしげる":{d:1.8,f:(u,e)=>({angleZ:16*e,eyeX:.3*e})},
+ "おじぎ":{d:1.6,f:(u,e)=>({angleY:-18*e,bodyY:.3*e})},
+ "はねる":{d:.9,f:(u,e)=>({bodyY:-Math.abs(Math.sin(u*Math.PI*2))*.9})},
+ "びくっ":{d:.7,f:(u,e)=>({bodyY:-.5*Math.exp(-u*5),angleY:8*Math.exp(-u*5),eyeL:0,eyeR:0})},
+ "ふりかえる":{d:2.2,f:(u,e)=>({angleX:-24*e,eyeX:-.6*e})},
+ "ゆれる":{d:2.4,f:(u,e)=>({bodyX:Math.sin(u*Math.PI*4)*.35,angleZ:Math.sin(u*Math.PI*4)*7})}};
 const EMO={};let emoName="",poseName="";
 
 /* ====================== リグ ====================== */
@@ -294,6 +304,8 @@ function frame(now){
  if(poseName){const ps=POSES[poseName];for(const k in ps)if(k!=="wave")T[k]=ps[k];if(ps.wave){const a=ps.wave;T.armREl=Math.sin(time*(a>10?9:5))*a;T.armRSh=-8+Math.sin(time*(a>10?4.5:2.5))*a*.25}}
  if(MR.thinking){T.eyeY=-.6;T.eyeX=.5;T.mouthOpen=0;T.mouthForm=.1;T.angleZ+=5}
  if(MR.talking){const tt=time*13;T.mouthOpen=Math.max(T.mouthOpen,.18+.5*Math.abs(Math.sin(tt))*(.65+.35*Math.sin(tt*.41)));T.mouthO=0}
+ if(ACT.until>time){for(const k in ACT.v)T[k]=ACT.v[k]}
+ if(GEST.fn){GEST.t+=dt;const u=GEST.t/GEST.dur;if(u>=1)GEST.fn=null;else{const d=GEST.fn(u,Math.sin(Math.PI*u));for(const k in d)T[k]=(T[k]||0)+d[k]}}
  for(const k in M)T[k]=M[k];
  // 平滑化
  const sm=S.smooth/18;
@@ -305,7 +317,7 @@ function frame(now){
 
 MR.P=P;MR.T=T;MR.M=M;MR.S=S;MR.EMOS=EMOS;MR.POSES=POSES;MR.video=vid;MR.saveS=saveS;
 MR.setEmo=k=>{emoName=k||"";for(const x in EMO)delete EMO[x];if(k&&EMOS[k])Object.assign(EMO,EMOS[k])};
-MR.setPose=k=>{poseName=k||""};MR.getEmo=()=>emoName;MR.getPose=()=>poseName;
+MR.setPose=k=>{poseName=k||""};MR.act=(o,sec=4)=>{ACT.v={};for(const k in o){if(RANGE[k]&&isFinite(+o[k]))ACT.v[k]=clamp(+o[k],RANGE[k][0],RANGE[k][1])}ACT.until=time+sec};MR.gesture=n=>{const g=GESTS[n];if(!g)return false;GEST.fn=g.f;GEST.t=0;GEST.dur=g.d;return true};MR.GESTS=Object.keys(GESTS);MR.RANGE=RANGE;MR.LABEL=LABEL;MR.getEmo=()=>emoName;MR.getPose=()=>poseName;
 MR.setFocus=k=>{FOCUS=FOCI[k]||FOCI.full};MR.startCam=startCam;MR.stopCam=stopCam;MR.toggleCam=toggleCam;MR.calibrate=calibrate;
 MR.isCam=()=>track.on;MR.resize=resize;MR.fromRaw=fromRaw;MR.getRIG=()=>RIG;
 MR.fakeTrack=o=>{trk=o;track.on=true;track.lastSeen=1e9;landmarker=landmarker||{}};

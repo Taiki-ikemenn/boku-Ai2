@@ -835,7 +835,7 @@ const clampL=0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const rad=d=>d*Math.PI/180;
-const VER="1798460055";
+const VER="1798460357";
 
 /* ====================== 設定 ====================== */
 const defaults={mirror:true,invX:false,invY:false,invZ:false,smileEye:false,pointer:true,gain:110,smooth:18,zoom:100,phys:100,bg:"checker",guide:false,fur:true};
@@ -850,6 +850,16 @@ const RANGE={angleX:[-30,30],angleY:[-25,25],angleZ:[-25,25],bodyX:[-1,1],bodyY:
 const LABEL={angleX:"顔 左右",angleY:"顔 上下",angleZ:"顔 傾き",bodyX:"体 位置",bodyY:"体 上下",eyeL:"左目 開き",eyeR:"右目 開き",eyeX:"目線 左右",eyeY:"目線 上下",browL:"左眉",browR:"右眉",mouthOpen:"口 開き",mouthForm:"口 笑い",mouthO:"口 おちょぼ",blush:"ほっぺ",eyeSmile:"にっこり目",squint:"ぎゅっ目",wink:"ウィンク",tear:"汗・涙",sparkle:"キラキラ",armLSh:"左腕 肩",armLEl:"左腕 ひじ",armRSh:"右腕 肩",armREl:"右腕 ひじ",armUpR:"右手 あげる",armUpL:"左手 あげる"};
 const RATE={angleX:16,angleY:16,angleZ:16,bodyX:8,bodyY:8,eyeL:34,eyeR:34,eyeX:20,eyeY:20,browL:18,browR:18,mouthOpen:30,mouthForm:16,mouthO:18,blush:6,eyeSmile:14,squint:14,wink:20,tear:8,sparkle:5,armLSh:7,armLEl:9,armRSh:7,armREl:9,armUpR:9,armUpL:9};
 const T=Object.assign({},DEF),P=Object.assign({},DEF),M={};   // 目標 / 現在 / 手動
+const ACT={v:{},until:0},GEST={fn:null,t:0,dur:1};
+const GESTS={
+ "うなずく":{d:1.2,f:(u,e)=>({angleY:Math.sin(u*Math.PI*4)*11*(1-u*.4),bodyY:Math.sin(u*Math.PI*4)*.12})},
+ "いやいや":{d:1.4,f:(u,e)=>({angleX:Math.sin(u*Math.PI*4)*16*(1-u*.4),angleZ:Math.sin(u*Math.PI*4)*4})},
+ "かしげる":{d:1.8,f:(u,e)=>({angleZ:16*e,eyeX:.3*e})},
+ "おじぎ":{d:1.6,f:(u,e)=>({angleY:-18*e,bodyY:.3*e})},
+ "はねる":{d:.9,f:(u,e)=>({bodyY:-Math.abs(Math.sin(u*Math.PI*2))*.9})},
+ "びくっ":{d:.7,f:(u,e)=>({bodyY:-.5*Math.exp(-u*5),angleY:8*Math.exp(-u*5),eyeL:0,eyeR:0})},
+ "ふりかえる":{d:2.2,f:(u,e)=>({angleX:-24*e,eyeX:-.6*e})},
+ "ゆれる":{d:2.4,f:(u,e)=>({bodyX:Math.sin(u*Math.PI*4)*.35,angleZ:Math.sin(u*Math.PI*4)*7})}};
 const EMO={};let emoName="",poseName="";
 
 /* ====================== リグ ====================== */
@@ -1122,6 +1132,8 @@ function frame(now){
  if(poseName){const ps=POSES[poseName];for(const k in ps)if(k!=="wave")T[k]=ps[k];if(ps.wave){const a=ps.wave;T.armREl=Math.sin(time*(a>10?9:5))*a;T.armRSh=-8+Math.sin(time*(a>10?4.5:2.5))*a*.25}}
  if(MR.thinking){T.eyeY=-.6;T.eyeX=.5;T.mouthOpen=0;T.mouthForm=.1;T.angleZ+=5}
  if(MR.talking){const tt=time*13;T.mouthOpen=Math.max(T.mouthOpen,.18+.5*Math.abs(Math.sin(tt))*(.65+.35*Math.sin(tt*.41)));T.mouthO=0}
+ if(ACT.until>time){for(const k in ACT.v)T[k]=ACT.v[k]}
+ if(GEST.fn){GEST.t+=dt;const u=GEST.t/GEST.dur;if(u>=1)GEST.fn=null;else{const d=GEST.fn(u,Math.sin(Math.PI*u));for(const k in d)T[k]=(T[k]||0)+d[k]}}
  for(const k in M)T[k]=M[k];
  // 平滑化
  const sm=S.smooth/18;
@@ -1133,7 +1145,7 @@ function frame(now){
 
 MR.P=P;MR.T=T;MR.M=M;MR.S=S;MR.EMOS=EMOS;MR.POSES=POSES;MR.video=vid;MR.saveS=saveS;
 MR.setEmo=k=>{emoName=k||"";for(const x in EMO)delete EMO[x];if(k&&EMOS[k])Object.assign(EMO,EMOS[k])};
-MR.setPose=k=>{poseName=k||""};MR.getEmo=()=>emoName;MR.getPose=()=>poseName;
+MR.setPose=k=>{poseName=k||""};MR.act=(o,sec=4)=>{ACT.v={};for(const k in o){if(RANGE[k]&&isFinite(+o[k]))ACT.v[k]=clamp(+o[k],RANGE[k][0],RANGE[k][1])}ACT.until=time+sec};MR.gesture=n=>{const g=GESTS[n];if(!g)return false;GEST.fn=g.f;GEST.t=0;GEST.dur=g.d;return true};MR.GESTS=Object.keys(GESTS);MR.RANGE=RANGE;MR.LABEL=LABEL;MR.getEmo=()=>emoName;MR.getPose=()=>poseName;
 MR.setFocus=k=>{FOCUS=FOCI[k]||FOCI.full};MR.startCam=startCam;MR.stopCam=stopCam;MR.toggleCam=toggleCam;MR.calibrate=calibrate;
 MR.isCam=()=>track.on;MR.resize=resize;MR.fromRaw=fromRaw;MR.getRIG=()=>RIG;
 MR.fakeTrack=o=>{trk=o;track.on=true;track.lastSeen=1e9;landmarker=landmarker||{}};
@@ -1875,11 +1887,19 @@ addEventListener('message',e=>{ if(e.data&&e.data.appStore) IDB.set('appstore_'+
 function injectHead(html,code){ return /<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,x=>x+code):code+html; }
 
 /* ===== ミニキャラAi : 画面と動き ===== */
-const APP_VER='1.0.2β';
+const APP_VER='1.0.3β';
 const DEMO=/[?&]demo=1/.test(location.search);
 const PERSONA=`あなたは、白に近い水色のふわふわした毛皮のフードをかぶった「ミニキャラ」です（名前はまだありません）。やさしくて、ちょっとのんびりした男の子。一人称は「ぼく」。語尾は「〜だねー」「〜だよー」「〜かなー」のようにやわらかく。絵文字は絶対に使わない。返事は短く、話しかけるように。むずかしいことも、やさしい言葉で。`;
 const EMO_LIST=['えがお','にこにこ','びっくり','ウィンク','ぎゅっ','しょんぼり','てれ'];
-const EMO_RULE=`返事の一番最初に、今の気持ちを表す印を1つだけ付ける。形は「[感情:えがお]」。使える言葉は ${EMO_LIST.join('・')} のどれか。印のあとに本文を書く。`;
+const POSE_LIST=['あいさつ','ばいばい','ばんざい','てをあげる(左)','おろす'];
+const GEST_LIST=['うなずく','いやいや','かしげる','おじぎ','はねる','びくっ','ふりかえる','ゆれる'];
+const EMO_RULE=`返事の一番最初に、ミニキャラの動きを指示する印を付ける。印のあとに本文を書く。
+- [感情:X] 必ず1つ。X は ${EMO_LIST.join('・')} のどれか。
+- [ポーズ:X] 手の動き（任意）。X は ${POSE_LIST.join('・')} のどれか。
+- [しぐさ:X] 体の動き（任意）。X は ${GEST_LIST.join('・')} のどれか。
+- [動き:名前=値,名前=値] 細かい指定（任意）。名前と範囲は angleX(顔左右-30〜30) angleY(顔上下-25〜25) angleZ(顔の傾き-25〜25) bodyX(体の横-1〜1) eyeX(目線左右-1〜1) eyeY(目線上下-1〜1) mouthOpen(口0〜1) blush(ほっぺ0〜1) armUpR(右手をあげる0〜1) armUpL(左手をあげる0〜1)。
+例：[感情:にこにこ][ポーズ:ばいばい][しぐさ:はねる]こんにちはー。
+気持ちや内容に合わせて、毎回すこしずつ変えて動かす。`;
 const MUSE_DEF={timeout:45,fallback:true,collection:'muse_relay'};
 const museCfg=()=>({...MUSE_DEF,...(S.settings.muse||{})});
 const AP={view:'chat',cid:null,all:[],msgs:[],busy:false,abort:null,sel:{},pending:null,atts:[],filter:''};
@@ -1900,8 +1920,16 @@ const STAGE=document.getElementById('stageEl');
 /* --- ミニキャラの表情・口 --- */
 let emoTimer=0;
 function setMood(name,ms=7000){ if(!name||!EMO_LIST.includes(name)) return; MR.setEmo(name===('えがお')?'':name); clearTimeout(emoTimer); emoTimer=setTimeout(()=>MR.setEmo(''),ms); }
-function parseEmo(text){ const m=String(text||'').match(/^\s*[\[［]感情[:：]\s*([^\]］]+?)\s*[\]］]\s*/); return m?{emo:m[1],text:text.slice(m[0].length)}:{emo:'',text:String(text||'')}; }
-function stripEmo(t){ return String(t||'').replace(/^\s*[\[［]感情[^\]］]*[\]］]?\s*/,''); }
+function parseEmo(text){ text=String(text||''); const tags={emo:'',pose:'',gest:'',act:null}; let rest=text,m; const re=/^\s*[\[［](感情|ポーズ|しぐさ|動き)[:：]\s*([^\]］]*?)\s*[\]］]\s*/;
+  while((m=rest.match(re))){ const k=m[1],v=m[2]; if(k==='感情') tags.emo=v; else if(k==='ポーズ') tags.pose=v; else if(k==='しぐさ') tags.gest=v; else { const o={}; v.split(/[,、]/).forEach(p=>{ const q=p.split(/[=＝]/); if(q.length===2&&q[0].trim()) o[q[0].trim()]=parseFloat(q[1]); }); tags.act=o; } rest=rest.slice(m[0].length); }
+  return {emo:tags.emo,tags,text:rest}; }
+let lastTagKey='',poseTimer=0;
+function applyTags(t){ const key=JSON.stringify(t); if(key===lastTagKey) return; lastTagKey=key;
+  if(t.emo) setMood(t.emo,15000);
+  if(t.pose){ MR.setPose(t.pose==='おろす'?'':t.pose); clearTimeout(poseTimer); poseTimer=setTimeout(()=>MR.setPose(''),9000); }
+  if(t.gest) MR.gesture(t.gest);
+  if(t.act&&Object.keys(t.act).length) MR.act(t.act,5); }
+function stripEmo(t){ return String(t||'').replace(/^(\s*[\[［](感情|ポーズ|しぐさ|動き)[^\]］]*[\]］]\s*)+/,'').replace(/^\s*[\[［](感情|ポーズ|しぐさ|動き)[^\]］]*$/,''); }
 let speakOn=()=>LS.get('tts',false);
 function say(text){ if(!speakOn()||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(String(text).replace(/[#*`>\[\]]/g,'').slice(0,400)); u.lang='ja-JP'; u.rate=1.05; u.pitch=1.25; const v=speechSynthesis.getVoices().find(x=>/ja/i.test(x.lang)); if(v) u.voice=v; MR.talking=true; u.onend=u.onerror=()=>{ MR.talking=false; }; speechSynthesis.speak(u); }catch(e){} }
 
@@ -2033,11 +2061,11 @@ function pendingBubble(){ const el=h('div',{class:'m ai pend'}); const bub=h('di
 async function answer(route,text){
   setBusy(true); AP.abort=new AbortController(); const aid=uid(); const parent=AP.msgs.length?AP.msgs[AP.msgs.length-1].id:'';
   const P=pendingBubble(); AP.pending=P; chatEls.inner.append(P.el); scrollEnd(true); MR.thinking=true; MR.setEmo(''); let res=null,via=route;
-  const showText=(t,final)=>{ const c=parseEmo(t); if(c.emo) setMood(c.emo,15000); P.think.style.display='none'; P.live.innerHTML=''; if(c.text){ const d=md(c.text); d.classList.add('streaming'); P.live.append(d); MR.thinking=false; MR.talking=true; } scrollEnd(); };
+  const showText=(t,final)=>{ const c=parseEmo(t); applyTags(c.tags); P.think.style.display='none'; P.live.innerHTML=''; if(c.text){ const d=md(c.text); d.classList.add('streaming'); P.live.append(d); MR.thinking=false; MR.talking=true; } scrollEnd(); };
   try{
     if(route==='muse'){ try{ res=await askMuse(text,P,showText); }catch(e){ if(AP.abort.signal.aborted) throw e; if(museCfg().fallback){ P.think.querySelector('b').textContent='Museから返事がないので、Geminiが答えます'; via='gemini'; res=await runGemini(P,showText); res.fallback=String(e.message||e); } else throw e; } }
     else res=await runGemini(P,showText);
-    const c=parseEmo(res.text); if(c.emo) setMood(c.emo,9000); else setMood('えがお',2500);
+    const c=parseEmo(res.text); lastTagKey=''; if(c.emo||c.tags.pose||c.tags.gest||c.tags.act) applyTags(c.tags); else setMood('えがお',2500);
     const am={id:aid,role:'model',prev:parent,text:c.text,emo:c.emo||'',via:via==='muse'?'muse':'gemini',at:Date.now(),steps:(res.steps||[]).map(s=>({label:s.label,icon:s.icon,status:s.status})),files:(res.files||[]).map(f=>({name:f.name,size:f.size,lib:f.lib||'',content:f.size<250000?f.content:'',note:f.note||''})),media:res.media||[],cards:res.cards||[],actions:res.actions||[],sources:(res.sources||[]).slice(0,10)};
     AP.pending=null; AP.all.push(am); AP.sel[parent||'root']=aid; derive(); paintMsgs(); say(c.text);
     if(!DEMO){ await addMsg(AP.cid,am); await DB.put('chats',AP.cid,{updated:Date.now(),count:AP.all.length,summary:(c.text||'').slice(0,160),sel:AP.sel}); if(AP.msgs.length<=2) autoTitleSafe(); }
