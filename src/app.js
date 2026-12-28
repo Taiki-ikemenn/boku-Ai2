@@ -1,5 +1,5 @@
 /* ===== ミニキャラAi : 画面と動き ===== */
-const APP_VER='1.0.1β';
+const APP_VER='1.0.2β';
 const DEMO=/[?&]demo=1/.test(location.search);
 const PERSONA=`あなたは、白に近い水色のふわふわした毛皮のフードをかぶった「ミニキャラ」です（名前はまだありません）。やさしくて、ちょっとのんびりした男の子。一人称は「ぼく」。語尾は「〜だねー」「〜だよー」「〜かなー」のようにやわらかく。絵文字は絶対に使わない。返事は短く、話しかけるように。むずかしいことも、やさしい言葉で。`;
 const EMO_LIST=['えがお','にこにこ','びっくり','ウィンク','ぎゅっ','しょんぼり','てれ'];
@@ -211,7 +211,7 @@ function viewChar(b){
   const pose=h('div',{class:'chips'}); Object.keys(MR.POSES).forEach(k=>{ const c=h('button',{class:'chip'},k); c.onclick=()=>MR.setPose(k); pose.append(c); });
   ctl.append(h('div',{class:'lab'},'表情'),emo,h('div',{class:'lab'},'ポーズ'),pose);
   const sw=(t,k,sub)=>setRow(t,sub||'',toggle(!!MR.S[k],v2=>{ MR.S[k]=v2; MR.saveS(); }));
-  ctl.append(sw('鏡のように動く（ミラー）','mirror'),sw('左右の向きを反転','invX'),sw('上下の向きを反転','invY'),sw('傾きを反転','invZ'),sw('笑うと目も細める','smileEye'),sw('ポインタを目で追う','pointer'),sw('ボーンのガイドを表示','guide'));
+  ctl.append(sw('鏡のように動く（ミラー）','mirror'),sw('左右の向きを反転','invX'),sw('上下の向きを反転','invY'),sw('傾きを反転','invZ'),sw('笑うと目も細める','smileEye'),sw('ポインタを目で追う','pointer'),sw('ボーンのガイドを表示','guide'),sw('ときどき毛が落ちる','fur'));
   ctl.append(h('p',{class:'muted',style:'font-size:12.5px;line-height:1.7'},'カメラはこの端末の中だけで使います（映像は送られません）。向きが逆に動くときは、反転を切り替えてから正面で「中央合わせ」を押してください。'));
 }
 

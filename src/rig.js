@@ -7,10 +7,10 @@ const clampL=0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const rad=d=>d*Math.PI/180;
-const VER="1.0.1b";
+const VER="__BUILD__";
 
 /* ====================== 設定 ====================== */
-const defaults={mirror:true,invX:false,invY:false,invZ:false,smileEye:false,pointer:true,gain:110,smooth:18,zoom:100,phys:100,bg:"checker",guide:false};
+const defaults={mirror:true,invX:false,invY:false,invZ:false,smileEye:false,pointer:true,gain:110,smooth:18,zoom:100,phys:100,bg:"checker",guide:false,fur:true};
 let S=Object.assign({},defaults);try{Object.assign(S,JSON.parse(localStorage.getItem("mr_set")||"{}"))}catch(e){}
 const saveS=()=>{try{localStorage.setItem("mr_set",JSON.stringify(S))}catch(e){}};
 let cal={yaw:0,pitch:0,roll:0,x:0,y:0};try{Object.assign(cal,JSON.parse(localStorage.getItem("mr_cal")||"{}"))}catch(e){}
@@ -146,7 +146,7 @@ function skinPart(p){
 let VW=1,VH=1,dpr=1,view={k:1,ox:0,oy:0};
 const ov=document.createElement("canvas"),octx=ov.getContext("2d");
 function resize(){dpr=Math.min(window.devicePixelRatio||1,2.5);VW=Math.max(2,Math.round((cv.clientWidth||300)*dpr));VH=Math.max(2,Math.round((cv.clientHeight||300)*dpr));for(const c of[cv,ov]){c.width=VW;c.height=VH}gl.viewport(0,0,VW,VH)}
-new ResizeObserver(()=>resize()).observe(cv);
+ov.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";if(cv.parentNode)cv.parentNode.appendChild(ov);new ResizeObserver(()=>resize()).observe(cv);MR.fur=()=>furSpawn();
 let FOCUS={x0:100,y0:20,x1:900,y1:1060};const FOCI={full:{x0:100,y0:20,x1:900,y1:1060},bust:{x0:240,y0:70,x1:780,y1:610}};
 function setView(){const f=FOCUS,fw=f.x1-f.x0,fh=f.y1-f.y0,k=Math.min(VW/fw,VH/fh)*(S.zoom/100);view.k=k;view.ox=VW/2-(f.x0+fw/2)*k;view.oy=VH/2-(f.y0+fh/2)*k}
 function render(){
@@ -159,8 +159,24 @@ function render(){
   gl.bindBuffer(gl.ARRAY_BUFFER,p.ub);gl.enableVertexAttribArray(aU);gl.vertexAttribPointer(aU,2,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ib);gl.bindTexture(gl.TEXTURE_2D,p.tex);gl.uniform1f(uA,clamp(p.alpha,0,1));
   gl.drawElements(gl.TRIANGLES,p.nidx,gl.UNSIGNED_SHORT,0)}
- octx.clearRect(0,0,VW,VH);if(S.guide)drawGuide();
+ octx.clearRect(0,0,VW,VH);if(S.guide)drawGuide();furStep();
 }
+
+/* ====================== 毛がふわっと落ちる ====================== */
+const FUR=[];let furNext=4,furLast=performance.now();
+function furSpawn(){const sg=Math.random()<.5?-1:1,hood=Math.random()<.6;
+ FUR.push({x:500+sg*(hood?150+Math.random()*45:190+Math.random()*50),y:hood?190+Math.random()*260:470+Math.random()*300,vx:sg*(6+Math.random()*10),vy:6+Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*2.2,sz:13+Math.random()*9,t:0,max:4.5+Math.random()*2.5,ph:Math.random()*6.28,fl:Math.random()<.5?-1:1})}
+function furDraw(c,f,a){c.save();c.translate(f.x,f.y);c.rotate(f.r);c.scale(f.fl,1);c.globalAlpha=a;const s=f.sz;
+ c.beginPath();c.moveTo(-s,0);c.bezierCurveTo(-s*.4,-s*.55,s*.5,-s*.45,s,-s*.05);c.bezierCurveTo(s*.45,s*.4,-s*.35,s*.35,-s,0);c.closePath();
+ c.fillStyle="#d4e9f2";c.strokeStyle="#6f93ab";c.lineWidth=1.6;c.fill();c.stroke();
+ c.beginPath();c.moveTo(-s*.6,0);c.quadraticCurveTo(0,-s*.18,s*.6,-s*.04);c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=1.1;c.stroke();c.restore()}
+function furStep(){const now=performance.now(),dt=Math.min(.05,(now-furLast)/1000);furLast=now;
+ if(S.fur&&!document.hidden){furNext-=dt;if(furNext<=0){furSpawn();if(Math.random()<.3)furSpawn();furNext=7+Math.random()*10}}
+ const c=octx;c.save();c.translate(view.ox,view.oy);c.scale(view.k,view.k);
+ for(let i=FUR.length-1;i>=0;i--){const f=FUR[i];f.t+=dt;if(f.t>f.max||f.y>1010){FUR.splice(i,1);continue}
+  f.vy=Math.min(f.vy+14*dt,48);f.x+=(f.vx+Math.sin(f.t*2.4+f.ph)*16)*dt;f.y+=f.vy*dt;f.vx*=.992;f.r+=f.vr*dt;
+  const a=Math.min(1,f.t/.4)*Math.min(1,(f.max-f.t)/1.2);furDraw(c,f,a)}
+ c.restore()}
 function drawGuide(){
  const c=octx;c.save();c.translate(view.ox,view.oy);c.scale(view.k,view.k);c.lineWidth=2/view.k;
  const B=RIG.bones;

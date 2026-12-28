@@ -2,7 +2,8 @@ import json,re,sys
 D='/home/claude/boku-ai2/'
 ENG=['a1_core','a2_data','a3_ai','a4_media','a5_conn','a6_tools','a7_files','a8_qr','b2_render','b2b_ask_plan','b2c_voice_log','b8_conn','b10_shim']
 js='\n'.join(open(D+'src/engine/'+f+'.js').read() for f in ENG)
-rig=open(D+'src/rig.js').read(); app=open(D+'src/app.js').read()
+import time
+rig=open(D+'src/rig.js').read().replace('__BUILD__',str(int(time.time()))); app=open(D+'src/app.js').read()
 sh=open(D+'src/shell.html').read()
 css=open(D+'src/base.css').read()+'\n'+open(D+'src/muse.css').read()
 icons=open(D+'src/icons.js').read()
