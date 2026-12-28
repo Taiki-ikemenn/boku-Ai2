@@ -53,7 +53,7 @@ textarea{width:100%;height:46vh;font:12px ui-monospace,monospace;border:1px soli
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></symbol>
 </defs></svg>
 <div id="stage" class="checker"><canvas id="gl"></canvas><canvas id="ov"></canvas></div>
-<div id="top"><b>ミニキャラ ボーンリグ</b><small id="ver">v0.1.0</small><small id="fps"></small></div>
+<div id="top"><b>ミニキャラ ボーンリグ</b><small id="ver">v0.1.1</small><small id="fps"></small></div>
 <div id="cam"><video id="vid" playsinline muted></video><span id="camst">待機中</span></div>
 <div id="toast"></div>
 
@@ -112,7 +112,7 @@ const RANGE={angleX:[-30,30],angleY:[-25,25],angleZ:[-25,25],bodyX:[-1,1],bodyY:
 const LABEL={angleX:"顔 左右",angleY:"顔 上下",angleZ:"顔 傾き",bodyX:"体 位置",bodyY:"体 上下",eyeL:"左目 開き",eyeR:"右目 開き",eyeX:"目線 左右",eyeY:"目線 上下",browL:"左眉",browR:"右眉",mouthOpen:"口 開き",mouthForm:"口 笑い",mouthO:"口 おちょぼ",blush:"ほっぺ",eyeSmile:"にっこり目",squint:"ぎゅっ目",wink:"ウィンク",tear:"汗・涙",sparkle:"キラキラ",armLSh:"左腕 肩",armLEl:"左腕 ひじ",armRSh:"右腕 肩",armREl:"右腕 ひじ"};
 const RATE={angleX:16,angleY:16,angleZ:16,bodyX:8,bodyY:8,eyeL:34,eyeR:34,eyeX:20,eyeY:20,browL:18,browR:18,mouthOpen:30,mouthForm:16,mouthO:18,blush:6,eyeSmile:14,squint:14,wink:20,tear:8,sparkle:5,armLSh:7,armLEl:9,armRSh:7,armREl:9};
 const T=Object.assign({},DEF),P=Object.assign({},DEF),M={};   // 目標 / 現在 / 手動
-const EMO={};let emoName="",poseName="";
+const EMO={};let emoName="",poseName="あいさつ";
 
 /* ====================== リグ ====================== */
 let RIG=null,RIG0=null;
@@ -281,13 +281,15 @@ cv.parentElement.addEventListener("pointerleave",()=>{ptr.on=false});
 /* ====================== 表情・ポーズ ====================== */
 const EMOS={
  "にこにこ":{eyeSmile:1,mouthOpen:.55,mouthForm:1,blush:.9,sparkle:1},
+ "えがお":{eyeSmile:1,mouthOpen:.5,mouthForm:1,blush:.9},
  "びっくり":{eyeL:1,eyeR:1,mouthO:1,mouthOpen:.8,blush:.1,browL:.8,browR:.8},
  "ウィンク":{wink:1,mouthOpen:.4,mouthForm:1,blush:.7},
  "ぎゅっ":{squint:1,mouthOpen:.6,mouthForm:.6,blush:.6},
  "しょんぼり":{mouthForm:-.8,eyeL:.65,eyeR:.65,tear:1,blush:0,browL:-.6,browR:-.6,eyeY:-.4},
  "てれ":{blush:1,mouthForm:.8,eyeSmile:.0,eyeX:.5,eyeY:-.2}};
 const POSES={
- "ばいばい":{armRSh:0,armREl:0,wave:true},
+ "あいさつ":{armRSh:0,armREl:0,wave:7},
+ "ばいばい":{armRSh:0,armREl:0,wave:22},
  "ばんざい":{armRSh:-35,armREl:-10,armLSh:170,armLEl:15},
  "おろす":{armRSh:137,armREl:50,armLSh:0,armLEl:0},
  "てをあげる(左)":{armLSh:120,armLEl:-30}};
@@ -362,11 +364,12 @@ function frame(now){
  Object.assign(T,idle);
  if(faceOk){Object.assign(T,trk);}
  else if(track.on&&landmarker===null){}
- if(!faceOk){T.mouthForm=.35;T.blush=.25}
+ 
  // 表情
+ if(!faceOk&&!emoName)Object.assign(T,EMOS['えがお']);
  Object.assign(T,EMO);
  // ポーズ
- if(poseName){const ps=POSES[poseName];for(const k in ps)if(k!=="wave")T[k]=ps[k];if(ps.wave){T.armREl=Math.sin(time*9)*22;T.armRSh=-8+Math.sin(time*4.5)*5}}
+ if(poseName){const ps=POSES[poseName];for(const k in ps)if(k!=="wave")T[k]=ps[k];if(ps.wave){const a=ps.wave;T.armREl=Math.sin(time*(a>10?9:5))*a;T.armRSh=-8+Math.sin(time*(a>10?4.5:2.5))*a*.25}}
  for(const k in M)T[k]=M[k];
  // 平滑化
  const sm=S.smooth/18;
