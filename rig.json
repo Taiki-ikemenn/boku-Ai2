@@ -1,0 +1,420 @@
+{
+ "w": 1000,
+ "h": 1100,
+ "head": {
+  "center": [
+   498,
+   331
+  ],
+  "R": 130
+ },
+ "bones": {
+  "root": {
+   "p": null,
+   "pv": [
+    498,
+    995
+   ]
+  },
+  "torso": {
+   "p": "root",
+   "pv": [
+    498,
+    790
+   ]
+  },
+  "head": {
+   "p": "torso",
+   "pv": [
+    498,
+    470
+   ]
+  },
+  "shL": {
+   "p": "torso",
+   "pv": [
+    305,
+    525
+   ]
+  },
+  "elL": {
+   "p": "shL",
+   "pv": [
+    335,
+    660
+   ]
+  },
+  "shR": {
+   "p": "torso",
+   "pv": [
+    700,
+    555
+   ]
+  },
+  "elR": {
+   "p": "shR",
+   "pv": [
+    766,
+    454
+   ]
+  },
+  "tuft": {
+   "p": "torso",
+   "pv": [
+    320,
+    780
+   ]
+  }
+ },
+ "rest": {
+  "armLSh": 0,
+  "armLEl": 0,
+  "armRSh": 137,
+  "armREl": 50
+ },
+ "parts": [
+  {
+   "id": "shadow",
+   "file": "parts/shadow.png",
+   "cx": 498,
+   "cy": 992,
+   "s": 1,
+   "kind": "shadow",
+   "bone": "root"
+  },
+  {
+   "id": "tuft",
+   "file": "parts/tuft.png",
+   "cx": 262,
+   "cy": 775,
+   "s": 0.6,
+   "bone": "tuft"
+  },
+  {
+   "id": "legL",
+   "file": "parts/legL.png",
+   "cx": 396,
+   "cy": 866,
+   "s": 0.85,
+   "bone": "root"
+  },
+  {
+   "id": "legR",
+   "file": "parts/legR.png",
+   "cx": 600,
+   "cy": 866,
+   "s": 0.85,
+   "bone": "root"
+  },
+  {
+   "id": "torso",
+   "file": "parts/torso.png",
+   "cx": 497.5,
+   "cy": 618,
+   "s": 0.85,
+   "bone": "torso",
+   "grid": [
+    8,
+    8
+   ]
+  },
+  {
+   "id": "armBack",
+   "file": "parts/armBack.png",
+   "cx": 327,
+   "cy": 655,
+   "s": 0.85,
+   "chain": {
+    "bones": [
+     "shL",
+     "elL"
+    ],
+    "joints": [
+     [
+      305,
+      525
+     ],
+     [
+      335,
+      660
+     ]
+    ]
+   },
+   "grid": [
+    8,
+    12
+   ]
+  },
+  {
+   "id": "face",
+   "file": "parts/face.png",
+   "cx": 498,
+   "cy": 331,
+   "s": 0.59,
+   "bone": "head",
+   "z": 0.25,
+   "head": true
+  },
+  {
+   "id": "blushL",
+   "file": "parts/blushL.png",
+   "cx": 398,
+   "cy": 365,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.3,
+   "kind": "blush",
+   "head": true
+  },
+  {
+   "id": "blushR",
+   "file": "parts/blushR.png",
+   "cx": 598,
+   "cy": 365,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.3,
+   "kind": "blush",
+   "head": true
+  },
+  {
+   "id": "tears",
+   "file": "parts/tears.png",
+   "cx": 640,
+   "cy": 345,
+   "s": 0.5,
+   "bone": "head",
+   "z": 0.5,
+   "kind": "tears",
+   "head": true
+  },
+  {
+   "id": "eyeL",
+   "file": "parts/eyeL.png",
+   "cx": 426,
+   "cy": 330,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.55,
+   "kind": "eye",
+   "side": "L",
+   "grid": [
+    6,
+    6
+   ],
+   "head": true
+  },
+  {
+   "id": "blinkL",
+   "file": "parts/blinkL.png",
+   "cx": 426,
+   "cy": 338,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.55,
+   "kind": "blink",
+   "side": "L",
+   "grid": [
+    4,
+    3
+   ],
+   "head": true
+  },
+  {
+   "id": "happyL",
+   "file": "parts/happyL.png",
+   "cx": 426,
+   "cy": 326,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.55,
+   "kind": "happy",
+   "side": "L",
+   "grid": [
+    4,
+    3
+   ],
+   "head": true
+  },
+  {
+   "id": "squintL",
+   "file": "parts/squintL.png",
+   "cx": 426,
+   "cy": 332,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.55,
+   "kind": "squint",
+   "side": "L",
+   "grid": [
+    4,
+    3
+   ],
+   "head": true
+  },
+  {
+   "id": "eyeR",
+   "file": "parts/eyeR.png",
+   "cx": 570,
+   "cy": 330,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.55,
+   "kind": "eye",
+   "side": "R",
+   "grid": [
+    6,
+    6
+   ],
+   "head": true
+  },
+  {
+   "id": "blinkR",
+   "file": "parts/blinkR.png",
+   "cx": 570,
+   "cy": 338,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.55,
+   "kind": "blink",
+   "side": "R",
+   "grid": [
+    4,
+    3
+   ],
+   "head": true
+  },
+  {
+   "id": "happyR",
+   "file": "parts/happyR.png",
+   "cx": 570,
+   "cy": 326,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.55,
+   "kind": "happy",
+   "side": "R",
+   "grid": [
+    4,
+    3
+   ],
+   "head": true
+  },
+  {
+   "id": "squintR",
+   "file": "parts/squintR.png",
+   "cx": 570,
+   "cy": 332,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.55,
+   "kind": "squint",
+   "side": "R",
+   "grid": [
+    4,
+    3
+   ],
+   "head": true
+  },
+  {
+   "id": "winkL",
+   "file": "parts/winkL.png",
+   "cx": 426,
+   "cy": 332,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.55,
+   "kind": "wink",
+   "side": "L",
+   "grid": [
+    4,
+    3
+   ],
+   "head": true
+  },
+  {
+   "id": "mouthSmile",
+   "file": "parts/mouthSmile.png",
+   "cx": 498,
+   "cy": 374,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.5,
+   "kind": "mouthSmile",
+   "grid": [
+    10,
+    4
+   ],
+   "head": true
+  },
+  {
+   "id": "mouthOpen",
+   "file": "parts/mouthOpen.png",
+   "cx": 498,
+   "cy": 378,
+   "s": 0.52,
+   "bone": "head",
+   "z": 0.5,
+   "kind": "mouthOpen",
+   "grid": [
+    8,
+    6
+   ],
+   "head": true
+  },
+  {
+   "id": "mouthO",
+   "file": "parts/mouthO.png",
+   "cx": 498,
+   "cy": 382,
+   "s": 0.5,
+   "bone": "head",
+   "z": 0.5,
+   "kind": "mouthO",
+   "grid": [
+    6,
+    6
+   ],
+   "head": true
+  },
+  {
+   "id": "head",
+   "file": "parts/head.png",
+   "cx": 497.5,
+   "cy": 304,
+   "s": 0.85,
+   "bone": "head",
+   "z": -0.1,
+   "grid": [
+    10,
+    10
+   ],
+   "head": true
+  },
+  {
+   "id": "upperF",
+   "file": "parts/upperF.png",
+   "cx": 736,
+   "cy": 490,
+   "s": 0.66,
+   "bone": "shR"
+  },
+  {
+   "id": "forearmF",
+   "file": "parts/forearmF.png",
+   "cx": 754,
+   "cy": 339,
+   "s": 0.66,
+   "bone": "elR"
+  },
+  {
+   "id": "sparkle",
+   "file": "parts/sparkle.png",
+   "cx": 790,
+   "cy": 170,
+   "s": 0.6,
+   "bone": "root",
+   "kind": "sparkle"
+  }
+ ]
+}
