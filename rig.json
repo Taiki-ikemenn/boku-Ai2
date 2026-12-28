@@ -331,8 +331,8 @@
   {
    "id": "armUpL",
    "file": "parts/armUpL.png",
-   "cx": 203.3,
-   "cy": 462.2,
+   "cx": 237.3,
+   "cy": 500.2,
    "s": 0.55,
    "w": 150.15,
    "kind": "armUp",
@@ -361,8 +361,8 @@
   {
    "id": "armUpR",
    "file": "parts/armUpR.png",
-   "cx": 823.0,
-   "cy": 484.0,
+   "cx": 789.0,
+   "cy": 522.0,
    "s": 0.55,
    "w": 185.9,
    "kind": "armUp",
@@ -389,17 +389,31 @@
    ]
   },
   {
-   "id": "torso",
-   "file": "parts/torso.png",
+   "id": "legs",
+   "file": "parts/legs.png",
    "cx": 500.0,
-   "cy": 735.9,
+   "cy": 932.3,
    "s": 0.9946,
    "w": 535.09,
    "bone": "torso",
    "grid": [
+    6,
+    4
+   ]
+  },
+  {
+   "id": "torso",
+   "file": "parts/torso.png",
+   "cx": 500,
+   "cy": 688.5,
+   "s": 0.6733,
+   "w": 540.0,
+   "bone": "torso",
+   "grid": [
     8,
     8
-   ]
+   ],
+   "h": 433
   },
   {
    "id": "armDownL",

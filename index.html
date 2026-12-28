@@ -835,7 +835,7 @@ const clampL=0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const rad=d=>d*Math.PI/180;
-const VER="1798460652";
+const VER="1798461320";
 
 /* ====================== 設定 ====================== */
 const defaults={mirror:true,invX:false,invY:false,invZ:false,smileEye:false,pointer:true,gain:110,smooth:18,zoom:100,phys:100,bg:"checker",guide:false,fur:true};
@@ -1887,7 +1887,7 @@ addEventListener('message',e=>{ if(e.data&&e.data.appStore) IDB.set('appstore_'+
 function injectHead(html,code){ return /<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,x=>x+code):code+html; }
 
 /* ===== ミニキャラAi : 画面と動き ===== */
-const APP_VER='1.0.4β';
+const APP_VER='1.0.5β';
 const DEMO=/[?&]demo=1/.test(location.search);
 const PERSONA=`あなたは、白に近い水色のふわふわした毛皮のフードをかぶった「ミニキャラ」です（名前はまだありません）。やさしくて、ちょっとのんびりした男の子。一人称は「ぼく」。語尾は「〜だねー」「〜だよー」「〜かなー」のようにやわらかく。絵文字は絶対に使わない。返事は短く、話しかけるように。むずかしいことも、やさしい言葉で。`;
 const EMO_LIST=['えがお','にこにこ','びっくり','ウィンク','ぎゅっ','しょんぼり','てれ'];
