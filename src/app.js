@@ -1,5 +1,5 @@
 /* ===== ミニキャラAi : 画面と動き ===== */
-const APP_VER='1.0.5β';
+const APP_VER='1.1.0β';
 const DEMO=/[?&]demo=1/.test(location.search);
 const PERSONA=`あなたは、白に近い水色のふわふわした毛皮のフードをかぶった「ミニキャラ」です（名前はまだありません）。やさしくて、ちょっとのんびりした男の子。一人称は「ぼく」。語尾は「〜だねー」「〜だよー」「〜かなー」のようにやわらかく。絵文字は絶対に使わない。返事は短く、話しかけるように。むずかしいことも、やさしい言葉で。`;
 const EMO_LIST=['えがお','にこにこ','びっくり','ウィンク','ぎゅっ','しょんぼり','てれ'];
@@ -11,6 +11,7 @@ const EMO_RULE=`返事の一番最初に、ミニキャラの動きを指示す�
 - [しぐさ:X] 体の動き（任意）。X は ${GEST_LIST.join('・')} のどれか。
 - [動き:名前=値,名前=値] 細かい指定（任意）。名前と範囲は angleX(顔左右-30〜30) angleY(顔上下-25〜25) angleZ(顔の傾き-25〜25) bodyX(体の横-1〜1) eyeX(目線左右-1〜1) eyeY(目線上下-1〜1) mouthOpen(口0〜1) blush(ほっぺ0〜1) armUpR(右手をあげる0〜1) armUpL(左手をあげる0〜1)。
 例：[感情:にこにこ][ポーズ:ばいばい][しぐさ:はねる]こんにちはー。
+- [選択肢:A|B|C] 相手に選んでほしいとき（任意）。「|」で区切る。最大6個。例：[選択肢:はれ|あめ|どっちでもいい]
 気持ちや内容に合わせて、毎回すこしずつ変えて動かす。`;
 const MUSE_DEF={timeout:45,fallback:true,collection:'muse_relay'};
 const museCfg=()=>({...MUSE_DEF,...(S.settings.muse||{})});
@@ -32,8 +33,8 @@ const STAGE=document.getElementById('stageEl');
 /* --- ミニキャラの表情・口 --- */
 let emoTimer=0;
 function setMood(name,ms=7000){ if(!name||!EMO_LIST.includes(name)) return; MR.setEmo(name===('えがお')?'':name); clearTimeout(emoTimer); emoTimer=setTimeout(()=>MR.setEmo(''),ms); }
-function parseEmo(text){ text=String(text||''); const tags={emo:'',pose:'',gest:'',act:null}; let rest=text,m; const re=/^\s*[\[［](感情|ポーズ|しぐさ|動き)[:：]\s*([^\]］]*?)\s*[\]］]\s*/;
-  while((m=rest.match(re))){ const k=m[1],v=m[2]; if(k==='感情') tags.emo=v; else if(k==='ポーズ') tags.pose=v; else if(k==='しぐさ') tags.gest=v; else { const o={}; v.split(/[,、]/).forEach(p=>{ const q=p.split(/[=＝]/); if(q.length===2&&q[0].trim()) o[q[0].trim()]=parseFloat(q[1]); }); tags.act=o; } rest=rest.slice(m[0].length); }
+function parseEmo(text){ text=String(text||''); const tags={emo:'',pose:'',gest:'',act:null,choices:[]}; let rest=text,m; const re=/^\s*[\[［](感情|ポーズ|しぐさ|動き|選択肢)[:：]\s*([^\]］]*?)\s*[\]］]\s*/;
+  while((m=rest.match(re))){ const k=m[1],v=m[2]; if(k==='感情') tags.emo=v; else if(k==='ポーズ') tags.pose=v; else if(k==='しぐさ') tags.gest=v; else if(k==='選択肢') tags.choices=v.split(/[|｜]/).map(x=>x.trim()).filter(Boolean).slice(0,6); else { const o={}; v.split(/[,、]/).forEach(p=>{ const q=p.split(/[=＝]/); if(q.length===2&&q[0].trim()) o[q[0].trim()]=parseFloat(q[1]); }); tags.act=o; } rest=rest.slice(m[0].length); }
   return {emo:tags.emo,tags,text:rest}; }
 let lastTagKey='',poseTimer=0;
 function applyTags(t){ const key=JSON.stringify(t); if(key===lastTagKey) return; lastTagKey=key;
@@ -41,7 +42,7 @@ function applyTags(t){ const key=JSON.stringify(t); if(key===lastTagKey) return;
   if(t.pose){ MR.setPose(t.pose==='おろす'?'':t.pose); clearTimeout(poseTimer); poseTimer=setTimeout(()=>MR.setPose(''),9000); }
   if(t.gest) MR.gesture(t.gest);
   if(t.act&&Object.keys(t.act).length) MR.act(t.act,5); }
-function stripEmo(t){ return String(t||'').replace(/^(\s*[\[［](感情|ポーズ|しぐさ|動き)[^\]］]*[\]］]\s*)+/,'').replace(/^\s*[\[［](感情|ポーズ|しぐさ|動き)[^\]］]*$/,''); }
+function stripEmo(t){ return String(t||'').replace(/^(\s*[\[［](感情|ポーズ|しぐさ|動き|選択肢)[^\]］]*[\]］]\s*)+/,'').replace(/^\s*[\[［](感情|ポーズ|しぐさ|動き|選択肢)[^\]］]*$/,''); }
 let speakOn=()=>LS.get('tts',false);
 function say(text){ if(!speakOn()||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(String(text).replace(/[#*`>\[\]]/g,'').slice(0,400)); u.lang='ja-JP'; u.rate=1.05; u.pitch=1.25; const v=speechSynthesis.getVoices().find(x=>/ja/i.test(x.lang)); if(v) u.voice=v; MR.talking=true; u.onend=u.onerror=()=>{ MR.talking=false; }; speechSynthesis.speak(u); }catch(e){} }
 
@@ -63,7 +64,7 @@ function authErr(e){ const c=(e&&e.code)||''; if(/unauthorized-domain/.test(c)) 
 const NAV=[['chat','message','メインチャット'],['char','smile','ミニキャラ']];
 const NAV2=[['library','library','ライブラリ'],['conn','plug','コネクター'],['muse','radio','Muse連携'],['settings','settings','設定とアカウント']];
 let sideEl,mainEl;
-function renderShell(){
+function renderShell(){ document.body.classList.toggle('sideMini',!!LS.get('sidemini'));
   const app=$('#app'); app.innerHTML='';
   sideEl=h('aside',{id:'side'}); mainEl=h('main',{id:'main'});
   app.append(h('div',{class:'scrimSide',onclick:()=>document.body.classList.remove('sideOpen')}),sideEl,mainEl);
@@ -91,7 +92,7 @@ function paintSide(){
 }
 function topBar(){
   const t=h('header',{class:'mtop'});
-  const mb=h('button',{class:'rbtn',html:ic('menu'),title:'メニュー'}); mb.onclick=()=>document.body.classList.add('sideOpen');
+  const mb=h('button',{class:'rbtn',html:ic('menu'),title:'メニュー'}); mb.onclick=()=>{ if(innerWidth>860){ const on=document.body.classList.toggle('sideMini'); LS.set('sidemini',on?'1':''); setTimeout(()=>MR.resize&&MR.resize(),300); } else document.body.classList.toggle('sideOpen'); };
   const mid=h('div',{class:'midName'}); 
   const right=h('div',{class:'topR'});
   const ph=h('button',{class:'rbtn',title:'声で話す',html:ic('phone')}); ph.onclick=()=>toggleVoice();
@@ -110,7 +111,7 @@ function stageInto(host,focus){ host.append(STAGE); STAGE.classList.add('live');
 let chatEls={};
 function viewChat(b){
   const wrap=h('div',{class:'chatWrap'}); b.append(wrap);
-  const sh=h('div',{class:'stageHost'}); wrap.append(sh); const focusFor=()=>innerWidth>=1000?'full':'bust'; stageInto(sh,focusFor()); const rz=()=>{ if(AP.view==='chat'){ MR.setFocus(focusFor()); MR.resize(); } }; if(AP.rz) removeEventListener('resize',AP.rz); AP.rz=rz; addEventListener('resize',rz);
+  const sh=h('div',{class:'stageHost'}); const frame=h('div',{class:'avFrame'}); sh.append(frame,h('div',{class:'avPlate'},h('span',null,'ミニキャラAi'))); wrap.append(sh); const focusFor=()=>'bust'; stageInto(frame,focusFor()); const rz=()=>{ if(AP.view==='chat'){ MR.setFocus(focusFor()); MR.resize(); } }; if(AP.rz) removeEventListener('resize',AP.rz); AP.rz=rz; addEventListener('resize',rz);
   const col=h('div',{class:'chatCol'}); wrap.append(col);
   const inner=h('div',{class:'msgs'}); const scroller=h('div',{class:'scroll'},inner); col.append(scroller);
   const comp=h('div',{class:'comp'}); col.append(comp);
@@ -147,12 +148,14 @@ function scrollEnd(force){ const s=chatEls.scroller; if(!s) return; if(force||ch
 function derive(){ const sorted=AP.all.slice().sort((x,y)=>(x.at||0)-(y.at||0)); let last=''; sorted.forEach(m=>{ if(m.prev===undefined){ m._p=last; last=m.id; } else m._p=m.prev||''; });
   const kids={}; sorted.forEach(m=>{ (kids[m._p||'root']=kids[m._p||'root']||[]).push(m); }); const path=[]; let key='root',g=0;
   while(kids[key]&&g++<5000){ const ch=kids[key]; const pick=ch.find(x=>x.id===AP.sel[key])||ch[ch.length-1]; path.push(pick); key=pick.id; } AP.msgs=path; }
-function userBub(m){ const el=h('div',{class:'m user'}); const w=h('div',{class:'ubox'}); if(m.atts&&m.atts.length){ const a=h('div',{class:'atts'}); m.atts.forEach(x=>a.append(h('div',{class:'attChip',html:(x.thumb?`<img src="${x.thumb}">`:ic('file-text'))+`<span>${esc(x.name)}</span>`}))); w.append(a); } if(m.text) w.append(h('div',{class:'bub'},m.text)); el.append(w); return el; }
-function aiBub(m){ const el=h('div',{class:'m ai'}); el.dataset.id=m.id; const body=h('div',{class:'bub'}); el.append(body);
+function fmtTime(t){ if(!t) return ''; const d=new Date(t),n=new Date(); const hm=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(); const df=Math.round((day(n)-day(d))/864e5); return (df===0?'今日':df===1?'昨日':(d.getMonth()+1)+'/'+d.getDate())+' '+hm; }
+function userBub(m){ const el=h('div',{class:'m user'}); const w=h('div',{class:'ubox'}); if(m.atts&&m.atts.length){ const a=h('div',{class:'atts'}); m.atts.forEach(x=>a.append(h('div',{class:'attChip',html:(x.thumb?`<img src="${x.thumb}">`:ic('file-text'))+`<span>${esc(x.name)}</span>`}))); w.append(a); } if(m.text) w.append(h('div',{class:'bub'},m.text)); if(m.at) w.append(h('div',{class:'mtime'},fmtTime(m.at))); el.append(w); return el; }
+function aiBub(m,last){ const el=h('div',{class:'m ai'}); el.dataset.id=m.id; const body=h('div',{class:'bub'}); el.append(body); if(m.secs) el.append(h('span',{class:'secs'},m.secs+'s'));
   try{ renderAI(body,{...m,text:stripEmo(m.text)},{}); }catch(e){ body.append(md(stripEmo(m.text))); console.warn(e); }
   const via=m.via==='muse'?'Museが考えました':''; if(via) body.append(h('div',{class:'via',html:ic('radio')+via}));
+  if(last&&m.choices&&m.choices.length){ const bx=h('div',{class:'choices'}); m.choices.forEach(t=>{ const b=h('button',{class:'choice'},t); b.onclick=()=>{ if(AP.busy) return; bx.querySelectorAll('button').forEach(x=>x.disabled=true); b.classList.add('picked'); submit(t); }; bx.append(b); }); body.append(bx); }
   return el; }
-function paintMsgs(){ const inner=chatEls.inner; if(!inner) return; inner.innerHTML=''; if(!AP.msgs.length&&!AP.pending){ welcome(); return; } AP.msgs.forEach(m=>inner.append(m.role==='user'?userBub(m):aiBub(m))); if(AP.pending) inner.append(AP.pending.el); scrollEnd(true); }
+function paintMsgs(){ const inner=chatEls.inner; if(!inner) return; inner.innerHTML=''; if(!AP.msgs.length&&!AP.pending){ welcome(); return; } AP.msgs.forEach((m,i)=>inner.append(m.role==='user'?userBub(m):aiBub(m,i===AP.msgs.length-1))); if(AP.pending) inner.append(AP.pending.el); scrollEnd(true); }
 function setBusy(b){ AP.busy=b; MR.thinking=b&&!MR.talking&&false; const s=chatEls.send; if(!s) return; s.innerHTML=ic(b?'stop':'send'); s.classList.toggle('stop',b); }
 async function openChat(id){ AP.cid=id; AP.all=[]; AP.sel=(S.chats.find(c=>c.id===id)||{}).sel||{}; AP.msgs=[]; setView('chat'); try{ AP.all=DEMO?[]:await chatMsgs(id); }catch(e){ toast('読み込めませんでした','x'); } derive(); paintMsgs(); }
 function newChat(){ AP.cid=null; AP.all=[]; AP.msgs=[]; AP.sel={}; AP.pending=null; if(AP.view==='chat') setView('chat'); else paintSide(); }
@@ -172,13 +175,13 @@ async function submit(text){
 function pendingBubble(){ const el=h('div',{class:'m ai pend'}); const bub=h('div',{class:'bub'}); const live=h('div',{class:'liveText'}); const steps=h('div'); const think=h('div',{class:'thinking',html:'<i><span></span><span></span><span></span></i><b>考えています</b>'}); bub.append(steps,live,think); el.append(bub); return {el,bub,live,steps,think}; }
 async function answer(route,text){
   setBusy(true); AP.abort=new AbortController(); const aid=uid(); const parent=AP.msgs.length?AP.msgs[AP.msgs.length-1].id:'';
-  const P=pendingBubble(); AP.pending=P; chatEls.inner.append(P.el); scrollEnd(true); MR.thinking=true; MR.setEmo(''); let res=null,via=route;
+  const P=pendingBubble(); AP.pending=P; const tStart=Date.now(); chatEls.inner.append(P.el); scrollEnd(true); MR.thinking=true; MR.setEmo(''); let res=null,via=route;
   const showText=(t,final)=>{ const c=parseEmo(t); applyTags(c.tags); P.think.style.display='none'; P.live.innerHTML=''; if(c.text){ const d=md(c.text); d.classList.add('streaming'); P.live.append(d); MR.thinking=false; MR.talking=true; } scrollEnd(); };
   try{
     if(route==='muse'){ try{ res=await askMuse(text,P,showText); }catch(e){ if(AP.abort.signal.aborted) throw e; if(museCfg().fallback){ P.think.querySelector('b').textContent='Museから返事がないので、Geminiが答えます'; via='gemini'; res=await runGemini(P,showText); res.fallback=String(e.message||e); } else throw e; } }
     else res=await runGemini(P,showText);
     const c=parseEmo(res.text); lastTagKey=''; if(c.emo||c.tags.pose||c.tags.gest||c.tags.act) applyTags(c.tags); else setMood('えがお',2500);
-    const am={id:aid,role:'model',prev:parent,text:c.text,emo:c.emo||'',via:via==='muse'?'muse':'gemini',at:Date.now(),steps:(res.steps||[]).map(s=>({label:s.label,icon:s.icon,status:s.status})),files:(res.files||[]).map(f=>({name:f.name,size:f.size,lib:f.lib||'',content:f.size<250000?f.content:'',note:f.note||''})),media:res.media||[],cards:res.cards||[],actions:res.actions||[],sources:(res.sources||[]).slice(0,10)};
+    const am={id:aid,role:'model',prev:parent,text:c.text,emo:c.emo||'',via:via==='muse'?'muse':'gemini',at:Date.now(),secs:Math.max(1,Math.round((Date.now()-tStart)/1000)),choices:c.tags.choices||[],steps:(res.steps||[]).map(s=>({label:s.label,icon:s.icon,status:s.status})),files:(res.files||[]).map(f=>({name:f.name,size:f.size,lib:f.lib||'',content:f.size<250000?f.content:'',note:f.note||''})),media:res.media||[],cards:res.cards||[],actions:res.actions||[],sources:(res.sources||[]).slice(0,10)};
     AP.pending=null; AP.all.push(am); AP.sel[parent||'root']=aid; derive(); paintMsgs(); say(c.text);
     if(!DEMO){ await addMsg(AP.cid,am); await DB.put('chats',AP.cid,{updated:Date.now(),count:AP.all.length,summary:(c.text||'').slice(0,160),sel:AP.sel}); if(AP.msgs.length<=2) autoTitleSafe(); }
     if(document.hidden&&S.settings.notify) notify('ミニキャラ',c.text.slice(0,100));
