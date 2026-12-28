@@ -834,7 +834,7 @@ const clampL=0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const rad=d=>d*Math.PI/180;
-const VER="1.0.0b";
+const VER="1.0.1b";
 
 /* ====================== 設定 ====================== */
 const defaults={mirror:true,invX:false,invY:false,invZ:false,smileEye:false,pointer:true,gain:110,smooth:18,zoom:100,phys:100,bg:"checker",guide:false};
@@ -844,7 +844,7 @@ let cal={yaw:0,pitch:0,roll:0,x:0,y:0};try{Object.assign(cal,JSON.parse(localSto
 function toast(t){if(MR.onToast)MR.onToast(t)}
 
 /* ====================== パラメータ ====================== */
-const DEF={angleX:0,angleY:0,angleZ:0,bodyX:0,bodyY:0,eyeL:1,eyeR:1,eyeX:0,eyeY:0,browL:0,browR:0,mouthOpen:0,mouthForm:.35,mouthO:0,blush:.25,eyeSmile:0,squint:0,wink:0,tear:0,sparkle:0,armLSh:0,armLEl:0,armRSh:137,armREl:50,armUpR:0,armUpL:0};
+const DEF={angleX:0,angleY:0,angleZ:0,bodyX:0,bodyY:0,eyeL:1,eyeR:1,eyeX:0,eyeY:0,browL:0,browR:0,mouthOpen:0,mouthForm:.35,mouthO:0,blush:.25,eyeSmile:0,squint:0,wink:0,tear:0,sparkle:0,armLSh:0,armLEl:0,armRSh:0,armREl:0,armUpR:0,armUpL:0};
 const RANGE={angleX:[-30,30],angleY:[-25,25],angleZ:[-25,25],bodyX:[-1,1],bodyY:[-1,1],eyeL:[0,1],eyeR:[0,1],eyeX:[-1,1],eyeY:[-1,1],browL:[-1,1],browR:[-1,1],mouthOpen:[0,1],mouthForm:[-1,1],mouthO:[0,1],blush:[0,1],eyeSmile:[0,1],squint:[0,1],wink:[0,1],tear:[0,1],sparkle:[0,1],armLSh:[-20,175],armLEl:[-60,100],armRSh:[-60,175],armREl:[-60,100],armUpR:[0,1],armUpL:[0,1]};
 const LABEL={angleX:"顔 左右",angleY:"顔 上下",angleZ:"顔 傾き",bodyX:"体 位置",bodyY:"体 上下",eyeL:"左目 開き",eyeR:"右目 開き",eyeX:"目線 左右",eyeY:"目線 上下",browL:"左眉",browR:"右眉",mouthOpen:"口 開き",mouthForm:"口 笑い",mouthO:"口 おちょぼ",blush:"ほっぺ",eyeSmile:"にっこり目",squint:"ぎゅっ目",wink:"ウィンク",tear:"汗・涙",sparkle:"キラキラ",armLSh:"左腕 肩",armLEl:"左腕 ひじ",armRSh:"右腕 肩",armREl:"右腕 ひじ",armUpR:"右手 あげる",armUpL:"左手 あげる"};
 const RATE={angleX:16,angleY:16,angleZ:16,bodyX:8,bodyY:8,eyeL:34,eyeR:34,eyeX:20,eyeY:20,browL:18,browR:18,mouthOpen:30,mouthForm:16,mouthO:18,blush:6,eyeSmile:14,squint:14,wink:20,tear:8,sparkle:5,armLSh:7,armLEl:9,armRSh:7,armREl:9,armUpR:9,armUpL:9};
@@ -945,6 +945,7 @@ function alphaAndWarp(p){
  else if(k==="mouthOpen"){const ms=sstep(.06,.2,P.mouthOpen);a=ms*(1-P.mouthO);ay=d.cy-p.h*.5;sy=.35+.65*clamp(P.mouthOpen*1.1,0,1);sx=1+.12*clamp(P.mouthForm,0,1)-.1*clamp(-P.mouthForm,0,1)}
  else if(k==="mouthO"){a=P.mouthO;ay=d.cy-p.h*.5;sy=.55+.45*clamp(P.mouthOpen*1.4,0,1);sx=.9+.1*sy}
  else if(k==="armUp"){a=side==="R"?P.armUpR:P.armUpL}
+ else if(k==="armDown"){a=1-(side==="R"?P.armUpR:P.armUpL)}
  else if(k==="blush"){a=clamp(P.blush,0,1)}
  else if(k==="tears"){a=P.tear;oy=Math.sin(time*2)*2}
  else if(k==="sparkle"){a=P.sparkle;oy=Math.sin(time*2.4)*8;ox=Math.sin(time*1.7)*4}
@@ -1028,7 +1029,7 @@ const POSES={
  "あいさつ":{armUpR:1,armRSh:0,armREl:0,wave:7},
  "ばいばい":{armUpR:1,armRSh:0,armREl:0,wave:22},
  "ばんざい":{armUpR:1,armUpL:1,armRSh:-12,armREl:0,armLSh:12,armLEl:0},
- "おろす":{armUpR:0,armUpL:0,armRSh:137,armREl:50,armLSh:0,armLEl:0},
+ "おろす":{armUpR:0,armUpL:0,armRSh:0,armREl:0,armLSh:0,armLEl:0},
  "てをあげる(左)":{armUpL:1,armLSh:0,armLEl:0}};
 /* ====================== トラッキング ====================== */
 let landmarker=null,stream=null,lastVT=-1;const vid=document.createElement("video");vid.playsInline=true;vid.muted=true;vid.setAttribute("playsinline","");function status(t){if(MR.onStatus)MR.onStatus(t)}
@@ -1857,7 +1858,7 @@ addEventListener('message',e=>{ if(e.data&&e.data.appStore) IDB.set('appstore_'+
 function injectHead(html,code){ return /<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,x=>x+code):code+html; }
 
 /* ===== ミニキャラAi : 画面と動き ===== */
-const APP_VER='1.0.0β';
+const APP_VER='1.0.1β';
 const DEMO=/[?&]demo=1/.test(location.search);
 const PERSONA=`あなたは、白に近い水色のふわふわした毛皮のフードをかぶった「ミニキャラ」です（名前はまだありません）。やさしくて、ちょっとのんびりした男の子。一人称は「ぼく」。語尾は「〜だねー」「〜だよー」「〜かなー」のようにやわらかく。絵文字は絶対に使わない。返事は短く、話しかけるように。むずかしいことも、やさしい言葉で。`;
 const EMO_LIST=['えがお','にこにこ','びっくり','ウィンク','ぎゅっ','しょんぼり','てれ'];

@@ -20,42 +20,42 @@
    "p": "torso",
    "pv": [
     500,
-    508.5
+    531.5
    ]
   },
   "shL": {
    "p": "torso",
    "pv": [
-    247,
-    548
+    249.1,
+    553.0
    ]
   },
   "elL": {
    "p": "shL",
    "pv": [
-    198.0,
-    458.5
+    227.5,
+    653.3
    ]
   },
   "shR": {
    "p": "torso",
    "pv": [
-    753,
-    548
+    750.9,
+    553.0
    ]
   },
   "elR": {
    "p": "shR",
    "pv": [
-    802.0,
-    458.5
+    772.5,
+    653.3
    ]
   },
   "tuft": {
    "p": "torso",
    "pv": [
-    335.8,
-    805
+    335.0,
+    800
    ]
   }
  },
@@ -75,26 +75,26 @@
    "id": "tuft",
    "file": "parts/tuft.png",
    "cx": 235,
-   "cy": 805,
-   "s": 0.1801,
+   "cy": 800,
+   "s": 0.2812,
    "bone": "tuft"
   },
   {
    "id": "face",
    "file": "parts/face.png",
-   "cx": 499.2,
-   "cy": 337.8,
-   "s": 0.3351,
+   "cx": 499.5,
+   "cy": 340.5,
+   "s": 0.4682,
    "bone": "head",
-   "z": 0.25,
+   "z": 0.1,
    "head": true
   },
   {
    "id": "blushL",
    "file": "parts/blushL.png",
-   "cx": 389.0,
-   "cy": 381.4,
-   "s": 0.2025,
+   "cx": 390.0,
+   "cy": 383.9,
+   "s": 0.2965,
    "bone": "head",
    "z": 0.3,
    "kind": "blush",
@@ -103,9 +103,9 @@
   {
    "id": "blushR",
    "file": "parts/blushR.png",
-   "cx": 609.5,
-   "cy": 381.4,
-   "s": 0.2025,
+   "cx": 609.0,
+   "cy": 383.9,
+   "s": 0.2965,
    "bone": "head",
    "z": 0.3,
    "kind": "blush",
@@ -114,9 +114,9 @@
   {
    "id": "tears",
    "file": "parts/tears.png",
-   "cx": 627.2,
-   "cy": 376.2,
-   "s": 0.6517,
+   "cx": 626.6,
+   "cy": 378.7,
+   "s": 0.1156,
    "bone": "head",
    "z": 0.5,
    "kind": "tears",
@@ -125,9 +125,9 @@
   {
    "id": "eyeL",
    "file": "parts/eyeL.png",
-   "cx": 415.7,
-   "cy": 331.9,
-   "s": 0.1979,
+   "cx": 416.5,
+   "cy": 334.8,
+   "s": 0.2942,
    "bone": "head",
    "z": 0.55,
    "kind": "eye",
@@ -141,9 +141,9 @@
   {
    "id": "blinkL",
    "file": "parts/blinkL.png",
-   "cx": 415.7,
-   "cy": 339.8,
-   "s": 0.2924,
+   "cx": 416.5,
+   "cy": 342.5,
+   "s": 0.4328,
    "bone": "head",
    "z": 0.55,
    "kind": "blink",
@@ -157,9 +157,9 @@
   {
    "id": "happyL",
    "file": "parts/happyL.png",
-   "cx": 415.7,
-   "cy": 324.1,
-   "s": 0.2924,
+   "cx": 416.5,
+   "cy": 327.0,
+   "s": 0.4328,
    "bone": "head",
    "z": 0.55,
    "kind": "happy",
@@ -173,9 +173,9 @@
   {
    "id": "squintL",
    "file": "parts/squintL.png",
-   "cx": 415.7,
-   "cy": 334.5,
-   "s": 0.2924,
+   "cx": 416.5,
+   "cy": 337.3,
+   "s": 0.4826,
    "bone": "head",
    "z": 0.55,
    "kind": "squint",
@@ -189,9 +189,9 @@
   {
    "id": "eyeR",
    "file": "parts/eyeR.png",
-   "cx": 582.8,
-   "cy": 331.9,
-   "s": 0.1979,
+   "cx": 582.5,
+   "cy": 334.8,
+   "s": 0.2942,
    "bone": "head",
    "z": 0.55,
    "kind": "eye",
@@ -205,9 +205,9 @@
   {
    "id": "blinkR",
    "file": "parts/blinkR.png",
-   "cx": 582.8,
-   "cy": 339.8,
-   "s": 0.2924,
+   "cx": 582.5,
+   "cy": 342.5,
+   "s": 0.4328,
    "bone": "head",
    "z": 0.55,
    "kind": "blink",
@@ -221,9 +221,9 @@
   {
    "id": "happyR",
    "file": "parts/happyR.png",
-   "cx": 582.8,
-   "cy": 324.1,
-   "s": 0.2924,
+   "cx": 582.5,
+   "cy": 327.0,
+   "s": 0.4328,
    "bone": "head",
    "z": 0.55,
    "kind": "happy",
@@ -237,9 +237,9 @@
   {
    "id": "squintR",
    "file": "parts/squintR.png",
-   "cx": 582.8,
-   "cy": 334.5,
-   "s": 0.2924,
+   "cx": 582.5,
+   "cy": 337.3,
+   "s": 0.4826,
    "bone": "head",
    "z": 0.55,
    "kind": "squint",
@@ -253,9 +253,9 @@
   {
    "id": "winkL",
    "file": "parts/winkL.png",
-   "cx": 415.7,
-   "cy": 324.1,
-   "s": 0.2924,
+   "cx": 416.5,
+   "cy": 327.0,
+   "s": 0.4328,
    "bone": "head",
    "z": 0.55,
    "kind": "wink",
@@ -269,9 +269,9 @@
   {
    "id": "mouthSmile",
    "file": "parts/mouthSmile.png",
-   "cx": 499.2,
-   "cy": 394.5,
-   "s": 0.1509,
+   "cx": 499.5,
+   "cy": 396.8,
+   "s": 0.2248,
    "bone": "head",
    "z": 0.5,
    "kind": "mouthSmile",
@@ -284,9 +284,9 @@
   {
    "id": "mouthOpen",
    "file": "parts/mouthOpen.png",
-   "cx": 499.2,
-   "cy": 391.8,
-   "s": 0.4108,
+   "cx": 499.5,
+   "cy": 394.2,
+   "s": 0.2914,
    "bone": "head",
    "z": 0.5,
    "kind": "mouthOpen",
@@ -299,9 +299,9 @@
   {
    "id": "mouthO",
    "file": "parts/mouthO.png",
-   "cx": 499.2,
-   "cy": 391.8,
-   "s": 0.4424,
+   "cx": 499.5,
+   "cy": 394.2,
+   "s": 0.2084,
    "bone": "head",
    "z": 0.5,
    "kind": "mouthO",
@@ -315,8 +315,8 @@
    "id": "torso",
    "file": "parts/torso.png",
    "cx": 500.0,
-   "cy": 731.8,
-   "s": 0.6667,
+   "cy": 735.9,
+   "s": 0.9946,
    "bone": "torso",
    "grid": [
     8,
@@ -324,11 +324,69 @@
    ]
   },
   {
+   "id": "armDownL",
+   "file": "parts/armDownL.png",
+   "cx": 220.4,
+   "cy": 665.8,
+   "s": 0.55,
+   "kind": "armDown",
+   "side": "L",
+   "chain": {
+    "bones": [
+     "shL",
+     "elL"
+    ],
+    "joints": [
+     [
+      249.1,
+      553.0
+     ],
+     [
+      227.5,
+      653.3
+     ]
+    ]
+   },
+   "grid": [
+    8,
+    12
+   ]
+  },
+  {
+   "id": "armDownR",
+   "file": "parts/armDownR.png",
+   "cx": 779.6,
+   "cy": 665.8,
+   "s": 0.55,
+   "kind": "armDown",
+   "side": "R",
+   "chain": {
+    "bones": [
+     "shR",
+     "elR"
+    ],
+    "joints": [
+     [
+      750.9,
+      553.0
+     ],
+     [
+      772.5,
+      653.3
+     ]
+    ]
+   },
+   "grid": [
+    8,
+    12
+   ]
+  },
+  {
    "id": "armUpL",
    "file": "parts/armUpL.png",
-   "cx": 194.8,
-   "cy": 446.7,
-   "s": 0.4,
+   "cx": 201.0,
+   "cy": 462.2,
+   "s": 0.55,
    "kind": "armUp",
    "side": "L",
    "chain": {
@@ -338,12 +396,12 @@
     ],
     "joints": [
      [
-      247,
-      548
+      249.1,
+      553.0
      ],
      [
-      198.0,
-      458.5
+      227.5,
+      653.3
      ]
     ]
    },
@@ -355,9 +413,9 @@
   {
    "id": "armUpR",
    "file": "parts/armUpR.png",
-   "cx": 805.2,
-   "cy": 446.7,
-   "s": 0.4,
+   "cx": 799.0,
+   "cy": 462.2,
+   "s": 0.55,
    "kind": "armUp",
    "side": "R",
    "chain": {
@@ -367,12 +425,12 @@
     ],
     "joints": [
      [
-      753,
-      548
+      750.9,
+      553.0
      ],
      [
-      802.0,
-      458.5
+      772.5,
+      653.3
      ]
     ]
    },
@@ -385,8 +443,8 @@
    "id": "head",
    "file": "parts/head.png",
    "cx": 500.0,
-   "cy": 286.8,
-   "s": 0.6667,
+   "cy": 300.7,
+   "s": 0.9946,
    "bone": "head",
    "z": -0.1,
    "grid": [
@@ -400,22 +458,22 @@
    "file": "parts/sparkle.png",
    "cx": 800,
    "cy": 190,
-   "s": 0.6,
+   "s": 0.1083,
    "bone": "root",
    "kind": "sparkle"
   }
  ],
  "head": {
   "center": [
-   499.2,
-   339.8
+   499.5,
+   342.5
   ],
-  "R": 178
+  "R": 177
  },
  "rest": {
   "armLSh": 0,
   "armLEl": 0,
-  "armRSh": 137,
-  "armREl": 50
+  "armRSh": 0,
+  "armREl": 0
  }
 }
