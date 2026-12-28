@@ -1,0 +1,52 @@
+ミニキャラ ⇔ Muse(ChatGPT) の受け渡しについて
+============================================
+
+しくみ
+  1. ミニキャラのアプリが、Firestore（tai-account）の「muse_relay」コレクションに1件の依頼を書きます。
+  2. Muse のカスタムコネクタが、その依頼を読んで、ChatGPT（チャッピー）に考えてもらい、返事を同じ書類に書き戻します。
+  3. アプリは、その書類の変化をその場で受け取って、ミニキャラが話します（書き戻しを待たずに「partial」を少しずつ書けば、途中から出ます）。
+
+依頼の書類（muse_relay/{id}）のフィールド
+  uid        : ログインした人のID
+  chatId     : チャットのID
+  text       : いま言われたこと（これに返事する）
+  history    : これまでの会話 [{r:"u"|"a", t:"本文"}]（r=u がユーザー、a がミニキャラ）
+  persona    : ミニキャラの性格の説明（この通りに話す）
+  emoList    : 使える表情の名前の一覧
+  status     : "pending"（未返信）→ "working" → "done"（返信済み）/ "error"
+  createdAt  : 依頼した時刻（ミリ秒）
+ Museが書き込むフィールド
+  reply      : 返事の本文（絵文字なし・短く）
+  emo        : 表情の名前（emoList のどれか1つ）
+  partial    : 書いている途中の本文（任意。少しずつ書くと返事がすぐ出ます）
+  status     : "working" / "done" / "error"
+  error      : エラーのとき理由
+  repliedAt  : 返した時刻（ミリ秒）
+
+Muse のカスタムコネクタに作ってもらう道具（2つ）
+  [list_requests]  未返信の依頼を新しい順に最大5件返す
+     POST https://firestore.googleapis.com/v1/projects/tai-account/databases/(default)/documents:runQuery?key=AIzaSyDNKPM8KCe6RGWuaQOUDorBtjCD3IGoe1E
+     body: {"structuredQuery":{"from":[{"collectionId":"muse_relay"}],"where":{"fieldFilter":{"field":{"fieldPath":"status"},"op":"EQUAL","value":{"stringValue":"pending"}}},"limit":5}}
+  [post_reply]  id, reply, emo, (partial) を受け取って書き戻す
+     PATCH https://firestore.googleapis.com/v1/projects/tai-account/databases/(default)/documents/muse_relay/{id}?key=（上と同じ）&updateMask.fieldPaths=reply&updateMask.fieldPaths=emo&updateMask.fieldPaths=status&updateMask.fieldPaths=repliedAt
+     body: {"fields":{"reply":{"stringValue":"…"},"emo":{"stringValue":"にこにこ"},"status":{"stringValue":"done"},"repliedAt":{"integerValue":"（今の時刻ms）"}}}
+  ※ 途中経過を出すときは updateMask を partial と status(working) にして同じ PATCH を何度か送る
+
+Firestore のルール（コンソール → Firestore → ルール に追加）
+  match /muse_relay/{id} {
+    allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+    allow read: if true;
+    allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply','emo','partial','status','error','repliedAt']) || (request.auth != null && resource.data.uid == request.auth.uid);
+  }
+  ※ read を全員に開けているので、依頼の中身は「コレクション名とAPIキーを知っている人」に見えます。気になるときは Muse 側に専用のサービスアカウントを作って絞ってください。
+
+Muse（チャッピー）に貼るプロンプト
+------------------------------------
+あなたは「ミニキャラ」の返事を考える係です。次の手順を、毎回すばやく行ってください。
+1. コネクタの list_requests を呼んで、未返信（pending）の依頼を取る。なければ「依頼はありません」と答えて終わる。
+2. いちばん新しい依頼の text に返事をする。history は会話の流れ、persona は話し方の指示なので、必ずその通りに話す。
+3. 返事は短く（1〜3文）。やさしく、ちょっとのんびりした男の子。一人称は「ぼく」。語尾は「〜だねー」「〜だよー」。絵文字は絶対に使わない。むずかしい話もやさしい言葉で。
+4. 表情 emo は emoList の中から、返事の気持ちに合うものを1つ選ぶ（普段は「えがお」）。
+5. post_reply で、その依頼の id・reply・emo を書き戻す。長くなりそうなときは、先に partial に最初の1文を書いて、あとから reply で完成させる。
+6. 書き戻したら、ほかには何も書かない。
+考えすぎず、まず1文目をすぐ返すことを優先してください。
